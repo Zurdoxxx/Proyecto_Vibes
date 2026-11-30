@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VIbes | E-commerce aesthetic</title>
+  <meta name="description" content="Tienda e-commerce aesthetic con catalogo interactivo, carrito, wishlist y checkout.">
+  <link rel="icon" type="image/png" href="assets/img/logo.png">
+  <link rel="apple-touch-icon" href="assets/img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="orb orb-one" aria-hidden="true"></div>
+  <div class="orb orb-two" aria-hidden="true"></div>
+
+  <div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#inicio" aria-label="Ir al inicio de VIbes">
+      <img class="brand-logo" src="assets/img/logo.png" alt="Logo de VIbes">
+      <span>
+        <strong>VIbes</strong>
+        <small>Store</small>
+      </span>
+    </a>
+
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu de navegacion" aria-expanded="false" aria-controls="mainNav">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </button>
+
+    <nav class="main-nav" id="mainNav" aria-label="Navegacion principal">
+      <a href="#catalogo">Catalogo</a>
+      <a href="#ofertas">Ofertas</a>
+      <a href="#lookbook">Lookbook</a>
+      <a href="#cuenta">Cuenta</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="auth-button" id="openAuth" type="button" aria-label="Abrir inicio de sesion">
+        <span id="accountLabel">Entrar</span>
+      </button>
+      <button class="icon-button logout-button" id="logoutButton" type="button" hidden>
+        <span>Salir</span>
+      </button>
+      <button class="icon-button" id="wishlistButton" type="button" aria-label="Ver favoritos">
+        <span>Favoritos</span>
+        <strong id="wishlistCount">0</strong>
+      </button>
+      <button class="cart-button" id="openCart" type="button" aria-label="Abrir carrito">
+        <span>Carrito</span>
+        <strong id="cartCount">0</strong>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-copy reveal">
+        <p class="eyebrow">Nueva coleccion / drop lunar</p>
+        <h1>Ropa aesthetic para vestirte como una escena que merece soundtrack.</h1>
+        <p class="hero-text">Prendas con siluetas suaves, texturas nostalgicas y detalles futuristas. Explora, filtra, guarda favoritos y vive una compra completa.</p>
+        <div class="hero-actions">
+          <a class="primary-cta" href="#catalogo">Explorar drop</a>
+          <button class="secondary-cta" id="openStyleQuiz" type="button">Encontrar mi vibe</button>
+        </div>
+        <div class="hero-metrics" aria-label="Metricas de la tienda">
+          <span><strong>48h</strong> envio express</span>
+          <span><strong>9.7k</strong> outfits creados</span>
+          <span><strong>4.9</strong> rating promedio</span>
+        </div>
+      </div>
+
+      <div class="hero-showcase reveal">
+        <div class="floating-card card-main">
+          <span class="tag">Best seller</span>
+          <div class="hero-product-art">
+            <img src="assets/img/imagen_principal.png" alt="Mr Harrington w/hood">
+          </div>
+          <h2>Mr Harrington w/hood</h2>
+          <p>$999 MXN</p>
+        </div>
+        <div class="floating-card card-mini card-mini-one">
+          <span>Tendencia</span>
+          <strong>Prenda Exterior</strong>
+        </div>
+        <div class="floating-card card-mini card-mini-two">
+          <span>Colección activa</span>
+          <strong>Caballeros &amp; Damas</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="offers section-pad" id="ofertas">
+      <div class="section-heading reveal">
+        <div>
+          <p class="eyebrow">Ofertas especiales</p>
+          <h2>Prendas destacadas de la temporada.</h2>
+        </div>
+        <p>Selección especial con precios exclusivos por tiempo limitado.</p>
+      </div>
+      <div class="offer-grid">
+        <article class="offer-card reveal">
+          <span class="product-badge danger">-25%</span>
+          <div class="offer-art">
+            <img src="/hm_images/018/0189626001.jpg" alt="Jodi skirt">
+          </div>
+          <h3>Jodi skirt</h3>
+          <p>Falda línea juvenil en color negro de caída suave.</p>
+          <strong>$499 MXN</strong>
+        </article>
+        <article class="offer-card reveal">
+          <span class="product-badge">Nuevo</span>
+          <div class="offer-art">
+            <img src="/hm_images/039/0393993002.jpg" alt="Fuji jacket">
+          </div>
+          <h3>Fuji jacket</h3>
+          <p>Chamarra acolchada ligera en tono azul oscuro.</p>
+          <strong>$1,199 MXN</strong>
+        </article>
+        <article class="offer-card reveal">
+          <span class="product-badge">Top Ventas</span>
+          <div class="offer-art">
+            <img src="/hm_images/011/0118458003.jpg" alt="Jerry jogger bottoms">
+          </div>
+          <h3>Jerry jogger bottoms</h3>
+          <p>Pantalón jogger cómodo en tejido jaspeado gris oscuro.</p>
+          <strong>$649 MXN</strong>
+        </article>
+      </div>
+    </section>
+
+    <section class="featured section-pad" id="destacados">
+      <div class="section-heading reveal">
+        <div>
+          <p class="eyebrow">Productos destacados</p>
+          <h2>Los mas vendidos de la temporada.</h2>
+        </div>
+        <p>Las piezas favoritas de nuestra comunidad para armar looks diarios.</p>
+      </div>
+      <div class="featured-strip reveal">
+        <article>
+          <span>01</span>
+          <strong>Strap top</strong>
+          <p>Camiseta sin mangas básica de punto jersey en color negro.</p>
+        </article>
+        <article>
+          <span>02</span>
+          <strong>Mr Harrington w/hood</strong>
+          <p>Chamarra con capucha de corte urbano en color negro.</p>
+        </article>
+        <article>
+          <span>03</span>
+          <strong>Backpack Oliver</strong>
+          <p>Mochila funcional de uso diario con acabado minimalista.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="marquee" aria-label="Beneficios de compra">
+      <div class="marquee-track">
+        <span>Envio gratis desde $999</span>
+        <span>Devoluciones faciles</span>
+        <span>Pagos seguros</span>
+        <span>Looks curados por mood</span>
+        <span>Envio gratis desde $999</span>
+        <span>Devoluciones faciles</span>
+        <span>Pagos seguros</span>
+        <span>Looks curados por mood</span>
+      </div>
+    </section>
+
+    <section class="categories section-pad">
+      <div class="section-heading reveal">
+        <p class="eyebrow">Compra por vibe</p>
+        <h2>Cuatro universos para armar tu outfit.</h2>
+      </div>
+      <div class="category-grid">
+        <article class="category-card reveal">
+          <span>01</span>
+          <h3>Soft grunge</h3>
+          <p>Mallas, capas, denim oscuro y contrastes delicados.</p>
+        </article>
+        <article class="category-card reveal">
+          <span>02</span>
+          <h3>Coquette noir</h3>
+          <p>Lazos, encaje, satines y cortes romanticos con filo.</p>
+        </article>
+        <article class="category-card reveal">
+          <span>03</span>
+          <h3>Y2K dream</h3>
+          <p>Brillos, mini bags, tonos aqua y siluetas retrofuturistas.</p>
+        </article>
+        <article class="category-card reveal">
+          <span>04</span>
+          <h3>Minimal lunar</h3>
+          <p>Basicos premium con volumen, textura y calma visual.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="shop section-pad" id="catalogo">
+      <div class="shop-heading reveal">
+        <div>
+          <p class="eyebrow">Catalogo vivo</p>
+          <h2>Arma tu carrito como si fuera un moodboard.</h2>
+        </div>
+        <p>Busca prendas, filtra por categoria, cambia el orden y agrega productos con talla y color.</p>
+      </div>
+
+      <div class="shop-toolbar reveal">
+        <label class="search-wrap" for="searchInput">
+          <span>Buscar</span>
+          <input id="searchInput" type="search" placeholder="mesh, denim, falda...">
+        </label>
+        <label class="sort-wrap" for="sortSelect">
+          <span>Ordenar</span>
+          <select id="sortSelect">
+            <option value="featured">Destacados</option>
+            <option value="low">Precio: menor a mayor</option>
+            <option value="high">Precio: mayor a menor</option>
+            <option value="rating">Mejor rating</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="filter-row reveal" aria-label="Filtros de catalogo">
+        <button class="filter-chip active" type="button" data-filter="all">Todo</button>
+        <button class="filter-chip" type="button" data-filter="tops">Prenda Superior</button>
+        <button class="filter-chip" type="button" data-filter="bottoms">Prenda Inferior</button>
+        <button class="filter-chip" type="button" data-filter="outerwear">Abrigo / Exterior</button>
+        <button class="filter-chip" type="button" data-filter="fullbody">Vestidos / Overoles</button>
+        <button class="filter-chip" type="button" data-filter="accessories">Accesorios</button>
+      </div>
+
+      <div class="product-grid" id="productGrid" aria-live="polite"></div>
+      <p class="empty-state" id="emptyState" hidden>No encontramos prendas con esa busqueda. Prueba con otra vibe.</p>
+    </section>
+
+    <section class="lookbook section-pad" id="lookbook">
+      <div class="lookbook-panel reveal">
+        <p class="eyebrow">Lookbook interactivo</p>
+        <h2>Una tienda que tambien te ayuda a imaginar el outfit.</h2>
+        <p>Elige una energia y la pagina te sugiere una combinacion. Pequeno ritual, cero presion.</p>
+        <div class="mood-buttons" role="group" aria-label="Selector de estilo">
+          <button type="button" data-mood="nocturna">Noche nostalgica</button>
+          <button type="button" data-mood="pastel">Pastel glitch</button>
+          <button type="button" data-mood="lunar">Minimal lunar</button>
+        </div>
+        <div class="mood-result" id="moodResult">
+          <span>Tu vibe actual</span>
+          <strong>Noche urbana en tonos oscuros</strong>
+          <p>Combina Strap top, Jodi skirt o el blazer Matt Black con Fix it tote bag para un look nocturno impecable.</p>
+        </div>
+      </div>
+
+      <div class="editorial-stack reveal">
+        <div class="editorial-photo photo-one">
+          <img src="assets/img/look1.png" alt="Look editorial 1">
+        </div>
+        <div class="editorial-photo photo-two">
+          <img src="assets/img/look2.png" alt="Look editorial 2">
+        </div>
+        <div class="editorial-note">
+          <strong>Styling note</strong>
+          <p>Capas ligeras, acentos metalicos y una paleta que parece amanecer en una habitacion llena de posters.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="purchase-section section-pad" id="compra">
+      <div class="purchase-card reveal">
+        <div>
+          <p class="eyebrow">Final feliz</p>
+          <h2>Compra tus piezas favoritas en minutos.</h2>
+          <p>Agrega productos al carrito, completa el checkout y recibe la confirmacion de tu pedido.</p>
+        </div>
+        <button class="primary-cta" id="jumpCart" type="button">Abrir carrito</button>
+      </div>
+    </section>
+
+    <section class="account-section section-pad" id="cuenta">
+      <div class="section-heading reveal">
+        <div>
+          <p class="eyebrow">Perfil de usuario</p>
+          <h2>Cuenta, historial y recomendador IA.</h2>
+        </div>
+        <p>Inicia sesion para consultar tus compras registradas y descubrir que prenda y outfit se adaptan mejor a lo que buscas.</p>
+      </div>
+      <div class="account-grid">
+        <article class="profile-card reveal">
+          <img src="assets/img/logo.png" alt="Avatar VIbes">
+          <span id="profileStatus">Invitado</span>
+          <h3 id="profileName">Sin sesion activa</h3>
+          <p id="profileEmail">Crea una cuenta o inicia sesion para personalizar este panel y activar tus recomendaciones.</p>
+          <button class="secondary-cta" id="profileAuthButton" type="button">Abrir login</button>
+        </article>
+        <article class="orders-card reveal">
+          <div class="mini-heading">
+            <span class="eyebrow">Historial de compras</span>
+            <strong id="orderHistorySubtitle">Compras ligadas a tu cuenta</strong>
+          </div>
+          <div class="order-history" id="orderHistoryList"></div>
+        </article>
+      </div>
+
+      <!-- ASISTENTE DE ESTILO PERSONALIZADO CON IA -->
+      <article class="ai-recommender-panel reveal" id="aiRecommenderSection">
+        <div class="ai-rec-header">
+          <div>
+            <p class="eyebrow">Personal Stylist &bull; Asistente de Estilo</p>
+            <h3>Descubre tu próximo outfit ideal</h3>
+            <p class="ai-rec-sub" id="aiRecHistorySummary">Elige qué tipo de prenda buscas y el estilo que prefieres hoy. Nuestro asistente analizará tus gustos y compras anteriores para armar una recomendación a tu medida.</p>
+          </div>
+          <span class="status-pill" id="aiRecProfileBadge">Estilo Personalizado</span>
+        </div>
+
+        <form id="aiRecommenderForm" class="ai-prefs-grid">
+          <label class="wide">¿Qué tipo de prenda estás buscando hoy?
+            <select id="prefTipo" required>
+              <option value="todas">Sorpréndeme (Cualquier categoría)</option>
+              <option value="Prenda Superior">Prenda Superior (Tops, Playeras, Camisas, Suéteres)</option>
+              <option value="Prenda Inferior">Prenda Inferior (Pantalones, Jeans, Faldas, Shorts)</option>
+              <option value="Abrigo / Exterior">Abrigo / Exterior (Chamarras, Blazers, Sacos)</option>
+              <option value="Cuerpo Completo">Cuerpo Completo (Vestidos, Overoles)</option>
+              <option value="Accesorios">Accesorios (Bolsos, Mochilas, Calzado)</option>
+            </select>
+          </label>
+
+          <div class="wide">
+            <span style="display:block;font-size:0.78rem;font-weight:700;color:var(--text-gray);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.6rem;">¿Qué buscas transmitir con tu look?</span>
+            <div class="rl-checkbox-grid">
+              <label class="rl-check-card" for="chkUrbano">
+                <input type="checkbox" id="chkUrbano" name="rl_pref" value="1">
+                <span>Toque urbano y casual</span>
+              </label>
+              <label class="rl-check-card" for="chkLlamativo">
+                <input type="checkbox" id="chkLlamativo" name="rl_pref" value="1" checked>
+                <span>Diseño llamativo o con texturas</span>
+              </label>
+              <label class="rl-check-card" for="chkOscuro">
+                <input type="checkbox" id="chkOscuro" name="rl_pref" value="1" checked>
+                <span>Tonos oscuros y elegantes</span>
+              </label>
+              <label class="rl-check-card" for="chkComodo">
+                <input type="checkbox" id="chkComodo" name="rl_pref" value="1" checked>
+                <span>Comodidad para todo el día</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="ai-prefs-actions">
+            <button class="primary-cta" type="submit" id="btnRunRecommender">Descubrir mi recomendación</button>
+          </div>
+        </form>
+
+        <div id="aiRecommendationResult" class="ai-rec-result"></div>
+      </article>
+    </section>
+
+    <section class="testimonials section-pad" id="testimonios">
+      <div class="section-heading reveal">
+        <div>
+          <p class="eyebrow">Testimonios</p>
+          <h2>Clientes con vibes reales.</h2>
+        </div>
+      </div>
+      <div class="testimonial-grid">
+        <article class="testimonial-card reveal">
+          <p>"El carrito es rapido, claro y la estetica azul esta durisima."</p>
+          <strong>Nova R.</strong>
+        </article>
+        <article class="testimonial-card reveal">
+          <p>"Los productos agotados, nuevos y en oferta se entienden al instante."</p>
+          <strong>Leo M.</strong>
+        </article>
+        <article class="testimonial-card reveal">
+          <p>"La experiencia se siente completa desde el catalogo hasta el pedido."</p>
+          <strong>Sam V.</strong>
+        </article>
+      </div>
+    </section>
+
+    <section class="about-contact section-pad" id="acerca">
+      <article class="about-card reveal">
+        <p class="eyebrow">Acerca de VIbes</p>
+        <h2>Una marca de ropa aesthetic digital-first.</h2>
+        <p>VIbes mezcla streetwear nocturno, detalles cyber, accesorios cromados y una experiencia de compra pensada para descubrir outfits con personalidad.</p>
+      </article>
+      <article class="contact-card reveal" id="contacto">
+        <p class="eyebrow">Contacto</p>
+        <h2>Escribenos.</h2>
+        <form class="contact-form" id="contactForm">
+          <label>Nombre<input type="text" placeholder="Tu nombre" required></label>
+          <label>Email<input type="email" placeholder="tu@email.com" required></label>
+          <label>Mensaje<textarea placeholder="Quiero saber mas sobre el drop..." required></textarea></label>
+          <button class="primary-cta full" type="submit">Enviar mensaje</button>
+        </form>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <a class="brand" href="#inicio" aria-label="Volver al inicio de VIbes">
+        <img class="brand-logo" src="assets/img/logo.png" alt="Logo de VIbes">
+        <span>
+          <strong>VIbes</strong>
+          <small>Online Store</small>
+        </span>
+      </a>
+      <p>Moda aesthetic, drops nocturnos, accesorios cromados y outfits curados para cada vibe.</p>
+    </div>
+    <nav aria-label="Navegacion secundaria">
+      <a href="#catalogo">Catalogo</a>
+      <a href="#acerca">Acerca de</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </footer>
+
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true" aria-label="Carrito de compras">
+    <div class="drawer-header">
+      <div>
+        <span class="eyebrow">Tu carrito</span>
+        <h2>Bolsa aesthetic</h2>
+      </div>
+      <button class="close-button" id="closeCart" type="button" aria-label="Cerrar carrito">Cerrar</button>
+    </div>
+
+    <div class="free-shipping">
+      <div>
+        <span id="shippingMessage">Agrega productos para calcular envio.</span>
+        <strong id="shippingGoal">$999 para envio gratis</strong>
+      </div>
+      <div class="progress-track">
+        <span id="shippingProgress"></span>
+      </div>
+    </div>
+
+    <div class="cart-items" id="cartItems"></div>
+
+    <div class="cart-summary">
+      <div><span>Subtotal</span><strong id="subtotal">$0</strong></div>
+      <div><span>Descuento vibe</span><strong id="discount">-$0</strong></div>
+      <div><span>Envio</span><strong id="shipping">$0</strong></div>
+      <div class="summary-total"><span>Total</span><strong id="total">$0</strong></div>
+      <button class="primary-cta full" id="checkoutButton" type="button">Continuar al checkout</button>
+      <button class="ghost-button full" id="clearCart" type="button">Vaciar carrito</button>
+    </div>
+  </aside>
+
+  <div class="modal" id="quickViewModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Vista rapida del producto">
+    <div class="modal-card quick-card">
+      <button class="close-button modal-close" data-close-modal type="button" aria-label="Cerrar vista rapida">Cerrar</button>
+      <div id="quickViewContent"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="checkoutModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Checkout">
+    <div class="modal-card checkout-card">
+      <button class="close-button modal-close" data-close-modal type="button" aria-label="Cerrar checkout">Cerrar</button>
+      <div class="checkout-layout">
+        <form id="checkoutForm">
+          <p class="eyebrow">Checkout</p>
+          <h2>Completa tu pedido</h2>
+          <div class="form-grid">
+            <label>Nombre completo
+              <input name="name" type="text" placeholder="Luna Valdez" required>
+            </label>
+            <label>Email
+              <input name="email" type="email" placeholder="luna@email.com" required>
+            </label>
+            <label>Ciudad
+              <input name="city" type="text" placeholder="Ciudad de Mexico" required>
+            </label>
+            <label>Codigo postal
+              <input name="zip" type="text" placeholder="01000" required>
+            </label>
+            <label class="wide">Direccion
+              <input name="address" type="text" placeholder="Calle, numero, colonia" required>
+            </label>
+            <label class="wide">Metodo de pago
+              <select name="payment" required>
+                <option value="Tarjeta">Tarjeta terminacion 4242</option>
+                <option value="PayPal">PayPal</option>
+                <option value="Pago contra entrega">Pago contra entrega</option>
+              </select>
+            </label>
+          </div>
+          <button class="primary-cta full" type="submit">Confirmar orden</button>
+        </form>
+
+        <div class="checkout-receipt">
+          <span>Resumen</span>
+          <div id="checkoutItems"></div>
+          <div class="receipt-total">
+            <span>Total estimado</span>
+            <strong id="checkoutTotal">$0</strong>
+          </div>
+          <p>Recibiras la confirmacion y el resumen de tu pedido.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="authModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Cuenta de usuario">
+    <div class="modal-card auth-card">
+      <button class="close-button modal-close" data-close-modal type="button" aria-label="Cerrar cuenta">Cerrar</button>
+      <div class="auth-shell">
+        <div class="auth-brand-panel">
+          <img class="auth-logo" src="assets/img/logo.png" alt="Logo de VIbes">
+          <p class="eyebrow">Cuenta VIbes</p>
+          <h2>Guarda tu carrito, favoritos y vibe.</h2>
+          <p>Crea tu cuenta para guardar favoritos, consultar pedidos y acelerar tus compras.</p>
+          <div class="auth-perks">
+            <span>Wishlist persistente</span>
+            <span>Checkout mas rapido</span>
+            <span>Drops exclusivos</span>
+          </div>
+        </div>
+
+        <div class="auth-form-panel">
+          <div class="auth-tabs" role="tablist" aria-label="Acceso a cuenta">
+            <button class="active" type="button" role="tab" aria-selected="true" data-auth-tab="login">Iniciar sesion</button>
+            <button type="button" role="tab" aria-selected="false" data-auth-tab="register">Crear cuenta</button>
+          </div>
+
+          <form class="auth-panel active" id="loginForm" data-auth-panel="login">
+            <h3>Bienvenido de vuelta</h3>
+            <label>Email
+              <input name="email" type="email" placeholder="tu@email.com" autocomplete="email" required>
+            </label>
+            <label>Contraseña
+              <input name="password" type="password" placeholder="Tu contraseña" autocomplete="current-password" required>
+            </label>
+            <button class="primary-cta full" type="submit">Entrar a mi cuenta</button>
+            <p class="auth-hint">Si no tienes cuenta, crea una en la pestaña de al lado.</p>
+          </form>
+
+          <form class="auth-panel" id="registerForm" data-auth-panel="register">
+            <h3>Crea tu cuenta</h3>
+            <label>Nombre
+              <input name="name" type="text" placeholder="Tu nombre" autocomplete="name" required>
+            </label>
+            <label>Email
+              <input name="email" type="email" placeholder="tu@email.com" autocomplete="email" required>
+            </label>
+            <label>Perfil de estilo
+              <select name="gender" style="width:100%;min-height:3.1rem;padding:0 1rem;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,0.05);color:#fff;">
+                <option value="femenino" style="background:#101724;">Femenino (Damas)</option>
+                <option value="masculino" style="background:#101724;">Masculino (Caballeros)</option>
+              </select>
+            </label>
+            <label>Contraseña
+              <input name="password" type="password" placeholder="Minimo 6 caracteres" autocomplete="new-password" minlength="6" required>
+            </label>
+            <label>Confirmar contraseña
+              <input name="confirmPassword" type="password" placeholder="Repite tu contraseña" autocomplete="new-password" minlength="6" required>
+            </label>
+            <button class="primary-cta full" type="submit">Crear cuenta gratis</button>
+            <p class="auth-hint">Usa tu cuenta para guardar favoritos y recibir recomendaciones personalizadas.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="successModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Pedido confirmado">
+    <div class="modal-card success-card">
+      <button class="close-button modal-close" data-close-modal type="button" aria-label="Cerrar confirmacion">Cerrar</button>
+      <img class="success-logo" src="assets/img/logo.png" alt="Logo de VIbes">
+      <p class="eyebrow">Orden creada</p>
+      <h2>Tu compra quedo lista.</h2>
+      <p id="successText">Numero de orden: VIB-0000</p>
+      <a class="secondary-cta" href="#catalogo" data-close-modal>Seguir explorando</a>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <button class="back-to-top" id="backToTop" type="button" aria-label="Volver arriba">↑</button>
+
+  <script src="script.js"></script>
+</body>
+</html>

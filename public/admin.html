@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VIbes Admin Suite | Tablero BI, Data Warehouse &amp; Machine Learning</title>
+  <link rel="icon" type="image/png" href="assets/img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="/libs/chart.js/chart.umd.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="/js/dashboard.master.js" defer></script>
+  <script src="/js/dashboard.charts.js" defer></script>
+  <script src="/admin.js" defer></script>
+  <style>
+    :root {
+      --primary: #007aff;
+      --primary-dark: #0353ff;
+      --primary-light: #3d9aff;
+      --bg-dark: #070a12;
+      --bg-panel: #0d1322;
+      --bg-card: rgba(16, 23, 38, 0.85);
+      --bg-subtle: rgba(255, 255, 255, 0.035);
+      --line: rgba(255, 255, 255, 0.1);
+      --text-white: #f8fafc;
+      --text-gray: #94a3b8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #070a12; }
+    ::-webkit-scrollbar-thumb { background: rgba(61, 154, 255, 0.32); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(61, 154, 255, 0.6); }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      color: var(--text-white);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0, 122, 255, 0.15), transparent 28rem),
+        radial-gradient(circle at 88% 85%, rgba(16, 185, 129, 0.08), transparent 28rem),
+        var(--bg-dark);
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+    }
+
+    /* BARRA LATERAL UNIFICADA (MENÚ + KPIS GLOBALES DEL DATASET) */
+    .admin-sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: rgba(10, 14, 24, 0.96);
+      border-right: 1px solid var(--line);
+      padding: 1.35rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.25rem 0.4rem 1.1rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sidebar-brand img {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 0.8rem;
+      border: 1px solid rgba(61, 154, 255, 0.35);
+      object-fit: contain;
+    }
+
+    .sidebar-brand strong {
+      display: block;
+      font-size: 1rem;
+      letter-spacing: 0.03em;
+    }
+
+    .sidebar-brand small {
+      color: var(--primary-light);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin: 1rem 0 1.15rem;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      padding: 0.78rem 0.95rem;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-gray);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 180ms ease;
+    }
+
+    .sidebar-link:hover {
+      color: var(--text-white);
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .sidebar-link.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border-color: rgba(61, 154, 255, 0.5);
+      box-shadow: 0 10px 24px rgba(0, 122, 255, 0.28);
+    }
+
+    /* KPIS GLOBALES EN LA BARRA LATERAL (ÚNICA FUENTE, SIN DUPLICAR) */
+    .sidebar-kpis-box {
+      border-top: 1px solid var(--line);
+      padding-top: 1rem;
+    }
+
+    .sidebar-section-label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary-light);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 0.65rem;
+    }
+
+    .kpi-sidebar-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.6rem 0.8rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kpi-sidebar-card small {
+      font-size: 0.73rem;
+      color: var(--text-gray);
+      font-weight: 600;
+    }
+
+    .kpi-sidebar-value {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-white);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--line);
+      padding-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    /* ÁREA PRINCIPAL */
+    .admin-main {
+      padding: 1.75rem 2.2rem;
+      min-width: 0;
+      max-width: 1520px;
+      width: 100%;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.1rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .page-header h1 {
+      margin: 0.2rem 0 0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 2.25rem;
+      line-height: 1;
+    }
+
+    .eyebrow {
+      margin: 0;
+      color: var(--primary-light);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .status-pill-top {
+      font-size: 0.78rem;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      color: var(--text-gray);
+    }
+
+    .status-pill-top strong { color: var(--primary-light); }
+
+    /* ESTILOS DEL TABLERO BI (APARTADOS 1, 2 Y 3) */
+    .tabs {
+      display: flex;
+      gap: 0.65rem;
+      margin-bottom: 1.35rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-button {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      color: var(--text-gray);
+      padding: 0.7rem 1.25rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 180ms ease;
+    }
+
+    .tab-button:hover {
+      color: var(--text-white);
+      border-color: var(--primary-light);
+    }
+
+    .tab-button.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 10px 24px rgba(0, 122, 255, 0.28);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .slicers-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-end;
+    }
+
+    .slicer-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .slicer-group label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-gray);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .slicer-input,
+    .slicer-select {
+      padding: 0.45rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: var(--text-white);
+      background: rgba(255, 255, 255, 0.05);
+      min-height: 2.35rem;
+    }
+
+    .slicer-select option {
+      background: #0d1322;
+      color: #ffffff;
+    }
+
+    .slicer-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .pill-btn {
+      padding: 0.4rem 0.85rem;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-gray);
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--primary-light);
+      color: var(--text-white);
+    }
+
+    .pill-btn.active {
+      background: rgba(0, 122, 255, 0.22);
+      color: #93c5fd;
+      border-color: var(--primary-light);
+    }
+
+    .btn-reset {
+      margin-left: auto;
+      padding: 0.45rem 0.95rem;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-white);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      border-color: var(--primary-light);
+      background: rgba(0, 122, 255, 0.16);
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--primary);
+      border-radius: 14px;
+      padding: 1rem 1.15rem;
+    }
+
+    .kpi-card.kpi-success { border-left-color: var(--success); }
+    .kpi-card.kpi-warning { border-left-color: var(--warning); }
+    .kpi-card.kpi-danger  { border-left-color: var(--danger); }
+
+    .kpi-card-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-gray);
+      margin-bottom: 0.3rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-card-value {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-white);
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 1.35rem 1.5rem;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-full { grid-column: 1 / -1; }
+
+    .card-header { margin-bottom: 1rem; }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-white);
+    }
+
+    .card-subtitle {
+      margin: 0.25rem 0 0;
+      font-size: 0.84rem;
+      color: var(--text-gray);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 350px;
+      width: 100%;
+    }
+
+    .chart-box-tall { height: 400px; }
+
+    /* BOTONES Y FORMULARIOS CRUD / ML (SIN SOLAPAMIENTOS) */
+    .btn-primary,
+    .btn-secondary,
+    .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.55rem;
+      padding: 0 1.15rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 180ms ease;
+      border: 1px solid var(--line);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 10px 24px rgba(0, 122, 255, 0.28);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-white);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .crud-box {
+      padding: 1.35rem;
+      margin-bottom: 1.35rem;
+      border-radius: 18px;
+      background: rgba(8, 12, 22, 0.78);
+      border: 1px solid rgba(61, 154, 255, 0.35);
+    }
+
+    .crud-box h4 {
+      margin: 0 0 1rem;
+      color: var(--primary-light);
+    }
+
+    .crud-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .crud-grid label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+      min-width: 0;
+      width: 100%;
+      font-size: 0.75rem;
+      color: var(--text-gray);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .crud-grid label.wide { grid-column: 1 / -1; }
+
+    .crud-grid input,
+    .crud-grid select,
+    .search-box {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 2.65rem;
+      padding: 0 0.9rem;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-white);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .crud-grid select option,
+    .search-box option {
+      background: #0d1322;
+      color: #ffffff;
+    }
+
+    .crud-actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.1rem;
+    }
+
+    /* TABLAS Y ML */
+    .panel-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .panel-toolbar h2, .panel-toolbar h3 { margin: 0; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+    }
+
+    th, td {
+      padding: 0.85rem 0.8rem;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      font-size: 0.88rem;
+    }
+
+    th {
+      color: var(--primary-light);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    td { color: #cbd5e1; }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .badge-pill.danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .badge-pill.blue {
+      background: rgba(0, 122, 255, 0.18);
+      color: #93c5fd;
+      border-color: rgba(61, 154, 255, 0.4);
+    }
+
+    .tbl-btn {
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-white);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 0.35rem;
+    }
+
+    .tbl-btn:hover {
+      border-color: var(--primary-light);
+      background: rgba(0, 122, 255, 0.2);
+    }
+
+    .tbl-btn.del:hover {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.22);
+    }
+
+    .ml-plot-box {
+      width: 100%;
+      min-height: 480px;
+      margin: 1rem 0 1.35rem;
+      padding: 0.5rem;
+      border-radius: 18px;
+      background: rgba(7, 10, 18, 0.85);
+      border: 1px solid var(--line);
+    }
+
+    .clusters-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.15rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .cluster-card {
+      padding: 1.2rem;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+    }
+
+    .cluster-card h4 { margin: 0.55rem 0 0.35rem; }
+    .cluster-card p { margin: 0 0 0.7rem; color: var(--text-gray); font-size: 0.84rem; line-height: 1.5; }
+    .cluster-card ul { margin: 0; padding-left: 1.1rem; color: #cbd5e1; font-size: 0.82rem; line-height: 1.45; }
+    .cluster-card li { margin-bottom: 0.4rem; }
+
+    .toast-admin {
+      position: fixed;
+      right: 1.5rem;
+      bottom: 1.5rem;
+      z-index: 200;
+      padding: 0.9rem 1.3rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--success), var(--primary));
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: all 220ms ease;
+    }
+
+    .toast-admin.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1024px) {
+      body { grid-template-columns: 1fr; }
+      .admin-sidebar { position: static; height: auto; }
+      .charts-grid, .clusters-grid, .crud-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ====================================================================
+       BARRA LATERAL UNIFICADA (NAVEGACIÓN + HISTÓRICO GLOBAL DEL DATASET)
+       ==================================================================== -->
+  <aside class="admin-sidebar">
+    <div>
+      <div class="sidebar-brand">
+        <img src="assets/img/logo.png" alt="Logo VIbes">
+        <div>
+          <strong>VIbes Admin</strong>
+          <small>BI &bull; DWH &bull; Machine Learning</small>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Módulos del Administrador">
+        <button class="sidebar-link active" type="button" data-module="mod-bi">
+          1. Tablero Analítico BI
+        </button>
+        <button class="sidebar-link" type="button" data-module="mod-ml">
+          2. Machine Learning (IA)
+        </button>
+        <button class="sidebar-link" type="button" data-module="mod-tienda">
+          3. Gestión de Tienda (CRUD)
+        </button>
+      </nav>
+
+      <!-- KPIS GLOBALES DEL DATASET (ÚNICA FUENTE, SIN REPETIR EN EL PANEL DERECHO) -->
+      <div class="sidebar-kpis-box">
+        <span class="sidebar-section-label">Histórico Global Dataset</span>
+        <div class="kpi-sidebar-card">
+          <small>Clientes Registrados</small>
+          <div id="kpiClientes" class="kpi-sidebar-value">--</div>
+        </div>
+        <div class="kpi-sidebar-card">
+          <small>Artículos en Catálogo</small>
+          <div id="kpiArticulos" class="kpi-sidebar-value">--</div>
+        </div>
+        <div class="kpi-sidebar-card">
+          <small>Transacciones Totales</small>
+          <div id="kpiTransacciones" class="kpi-sidebar-value">--</div>
+        </div>
+        <div class="kpi-sidebar-card">
+          <small>Precio Promedio (Índice)</small>
+          <div id="kpiPrecioPromedio" class="kpi-sidebar-value">--</div>
+        </div>
+        <div class="kpi-sidebar-card">
+          <small>Participación Online</small>
+          <div id="kpiPctOnline" class="kpi-sidebar-value">--%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <a href="/index.html?preview=1" class="btn-secondary" style="text-decoration: none;">Ver Tienda Pública</a>
+      <button class="btn-danger" type="button" id="btnAdminLogout">Cerrar Sesión Admin</button>
+    </div>
+  </aside>
+
+  <!-- ====================================================================
+       CONTENIDO PRINCIPAL DEL ADMINISTRADOR
+       ==================================================================== -->
+  <main class="admin-main">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Consola de Dirección &bull; Esquema en Estrella H&amp;M</p>
+        <h1 id="mainModuleTitle">Tablero Comercial y Estratégico H&amp;M</h1>
+      </div>
+      <div class="status-pill-top">
+        Motor: <strong id="motorNombre">--</strong> &bull; Latencia: <strong id="dbLatency">--</strong>
+      </div>
+    </header>
+
+    <!-- ==================================================================
+         MÓDULO 1: TABLERO ANALÍTICO BI (LAS 9 GRÁFICAS CON SUS SEGMENTADORES)
+         ================================================================== -->
+    <div id="mod-bi" class="admin-module">
+      <nav class="tabs" aria-label="Apartados del tablero BI">
+        <button class="tab-button active" data-tab="tabApartado1" onclick="openTab(event, 'tabApartado1')">
+          1. Desempeño de Prendas
+        </button>
+        <button class="tab-button" data-tab="tabApartado2" onclick="openTab(event, 'tabApartado2')">
+          2. Tendencias y Canales
+        </button>
+        <button class="tab-button" data-tab="tabApartado3" onclick="openTab(event, 'tabApartado3')">
+          3. Decisiones de Inversión (Dueños)
+        </button>
+      </nav>
+
+      <!-- APARTADO 1: DESEMPEÑO DE PRENDAS -->
+      <section id="tabApartado1" class="tab-content active">
+        <div class="slicers-bar" data-section="1">
+          <div class="slicer-group">
+            <label for="a1FechaDesde">Fecha Inicio</label>
+            <input type="date" id="a1FechaDesde" class="slicer-input" value="2018-09-20">
+          </div>
+          <div class="slicer-group">
+            <label for="a1FechaHasta">Fecha Fin</label>
+            <input type="date" id="a1FechaHasta" class="slicer-input" value="2020-09-22">
+          </div>
+          <div class="slicer-group">
+            <label for="a1ProductGroup">Grupo de Prenda</label>
+            <select id="a1ProductGroup" class="slicer-select">
+              <option value="">Todos los grupos</option>
+            </select>
+          </div>
+          <div class="slicer-group">
+            <label>Línea / Segmento</label>
+            <div class="slicer-pills" id="a1SegmentoPills">
+              <button type="button" class="pill-btn active" data-value="">Todos</button>
+            </div>
+          </div>
+          <div class="slicer-group">
+            <label>Canal de Venta</label>
+            <div class="slicer-pills" id="a1CanalPills">
+              <button type="button" class="pill-btn active" data-value="">Todos</button>
+              <button type="button" class="pill-btn" data-value="1">Tienda Física</button>
+              <button type="button" class="pill-btn" data-value="2">Online</button>
+            </div>
+          </div>
+          <button type="button" class="btn-reset" onclick="resetApartado1()">Restablecer</button>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-card-label">Unidades Vendidas (Filtro)</div>
+            <div id="a1KpiUnidades" class="kpi-card-value">--</div>
+          </div>
+          <div class="kpi-card kpi-success">
+            <div class="kpi-card-label">Ingreso Acumulado (Índice)</div>
+            <div id="a1KpiIngreso" class="kpi-card-value">--</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card-label">Modelos Distintos Vendidos</div>
+            <div id="a1KpiModelos" class="kpi-card-value">--</div>
+          </div>
+          <div class="kpi-card kpi-warning">
+            <div class="kpi-card-label">Tipo de Prenda Líder</div>
+            <div id="a1KpiLider" class="kpi-card-value">--</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <article class="card card-full">
+            <div class="card-header">
+              <h3 class="card-title">Top 10 Tipos de Prenda Más Vendidos</h3>
+              <p class="card-subtitle">Ranking por volumen de unidades vendidas para priorizar inventario y reposición en tienda.</p>
+            </div>
+            <div class="chart-box chart-box-tall"><canvas id="chartTopPrendas"></canvas></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Participación por Segmento de Mercado</h3>
+              <p class="card-subtitle">Peso porcentual de cada línea (Moda Dama, Juvenil, Moda Caballero, Deportivo, Infantil).</p>
+            </div>
+            <div class="chart-box"><canvas id="chartSegmentos"></canvas></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Top 8 Colores Más Vendidos: Lisos vs. Estampados</h3>
+              <p class="card-subtitle">Preferencia de tonos y acabados para definir surtido de colección sin sobrestock.</p>
+            </div>
+            <div class="chart-box"><canvas id="chartColores"></canvas></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- APARTADO 2: TENDENCIAS Y CANALES -->
+      <section id="tabApartado2" class="tab-content">
+        <div class="slicers-bar" data-section="2">
+          <div class="slicer-group">
+            <label for="a2FechaDesde">Fecha Inicio</label>
+            <input type="date" id="a2FechaDesde" class="slicer-input" value="2018-09-20">
+          </div>
+          <div class="slicer-group">
+            <label for="a2FechaHasta">Fecha Fin</label>
+            <input type="date" id="a2FechaHasta" class="slicer-input" value="2020-09-22">
+          </div>
+          <div class="slicer-group">
+            <label for="a2IndexGroup">Línea / Segmento</label>
+            <select id="a2IndexGroup" class="slicer-select">
+              <option value="">Todos los segmentos</option>
+            </select>
+          </div>
+          <div class="slicer-group">
+            <label>Canal de Venta</label>
+            <div class="slicer-pills" id="a2CanalPills">
+              <button type="button" class="pill-btn active" data-value="">Todos</button>
+              <button type="button" class="pill-btn" data-value="1">Tienda Física</button>
+              <button type="button" class="pill-btn" data-value="2">Online</button>
+            </div>
+          </div>
+          <div class="slicer-group">
+            <label>Agrupación Temporal</label>
+            <div class="slicer-pills" id="a2GranularidadPills">
+              <button type="button" class="pill-btn active" data-value="mes">Mensual</button>
+              <button type="button" class="pill-btn" data-value="trimestre">Trimestral</button>
+            </div>
+          </div>
+          <button type="button" class="btn-reset" onclick="resetApartado2()">Restablecer</button>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-card-label">Periodo Pico de Demanda</div>
+            <div id="a2KpiPico" class="kpi-card-value">--</div>
+          </div>
+          <div class="kpi-card kpi-success">
+            <div class="kpi-card-label">Participación Canal Online</div>
+            <div id="a2KpiOnline" class="kpi-card-value">--%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card-label">Ticket Promedio Tienda Física</div>
+            <div id="a2KpiTicketTienda" class="kpi-card-value">--</div>
+          </div>
+          <div class="kpi-card kpi-warning">
+            <div class="kpi-card-label">Ticket Promedio Online</div>
+            <div id="a2KpiTicketOnline" class="kpi-card-value">--</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <article class="card card-full">
+            <div class="card-header">
+              <h3 class="card-title">Evolución de Ventas: Tienda Física vs. Online</h3>
+              <p class="card-subtitle">Comportamiento temporal y estacionalidad para planear campañas y capacidad logística.</p>
+            </div>
+            <div class="chart-box"><canvas id="chartEvolucionCanales"></canvas></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Comparativa por Canal: Participación (%) vs. Valor Promedio</h3>
+              <p class="card-subtitle">Contrasta cuánto volumen aporta cada canal frente al valor promedio de cada prenda vendida.</p>
+            </div>
+            <div class="chart-box"><canvas id="chartComparativaCanal"></canvas></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Demanda por Día de la Semana</h3>
+              <p class="card-subtitle">Distribución de lunes a domingo para optimizar turnos en piso de venta y pauta digital.</p>
+            </div>
+            <div class="chart-box"><canvas id="chartDiasSemana"></canvas></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- APARTADO 3: DECISIONES DE INVERSIÓN (DUEÑOS) -->
+      <section id="tabApartado3" class="tab-content">
+        <div class="slicers-bar" data-section="3">
+          <div class="slicer-group">
+            <label for="a3FechaDesde">Fecha Inicio</label>
+            <input type="date" id="a3FechaDesde" class="slicer-input" value="2018-09-20">
+          </div>
+          <div class="slicer-group">
+            <label for="a3FechaHasta">Fecha Fin</label>
+            <input type="date" id="a3FechaHasta" class="slicer-input" value="2020-09-22">
+          </div>
+          <div class="slicer-group">
+            <label for="a3IndexGroup">Línea / Segmento</label>
+            <select id="a3IndexGroup" class="slicer-select">
+              <option value="">Todos los segmentos</option>
+            </select>
+          </div>
+          <div class="slicer-group">
+            <label for="a3RangoEdad">Rango de Edad del Cliente</label>
+            <select id="a3RangoEdad" class="slicer-select">
+              <option value="">Todas las edades</option>
+              <option value="<25">Menores de 25 años</option>
+              <option value="25-34">25 a 34 años</option>
+              <option value="35-44">35 a 44 años</option>
+              <option value="45-54">45 a 54 años</option>
+              <option value="55+">55 años o más</option>
+            </select>
+          </div>
+          <div class="slicer-group">
+            <label>Canal de Venta</label>
+            <div class="slicer-pills" id="a3CanalPills">
+              <button type="button" class="pill-btn active" data-value="">Todos</button>
+              <button type="button" class="pill-btn" data-value="1">Tienda Física</button>
+              <button type="button" class="pill-btn" data-value="2">Online</button>
+            </div>
+          </div>
+          <button type="button" class="btn-reset" onclick="resetApartado3()">Restablecer</button>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-card kpi-success">
+            <div class="kpi-card-label">Sección con Mayor Impulso (Invertir)</div>
+            <div id="a3KpiCrecimiento" class="kpi-card-value">--</div>
+          </div>
+          <div class="kpi-card kpi-danger">
+            <div class="kpi-card-label">Sección con Mayor Caída (Revisar/Parar)</div>
+            <div id="a3KpiCaida" class="kpi-card-value">--</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card-label">Segmento Más Rentable</div>
+            <div id="a3KpiLealtad" class="kpi-card-value">--</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <article class="card card-full">
+            <div class="card-header">
+              <h3 class="card-title">Matriz de Portafolio: Rotación vs. Ingresos vs. Variedad de Modelos (SKUs)</h3>
+              <p class="card-subtitle">Arriba a la derecha: categorías estrella donde invertir. Burbuja grande abajo a la izquierda: demasiados modelos con poca venta.</p>
+            </div>
+            <div class="chart-box chart-box-tall"><canvas id="chartMatrizPortafolio"></canvas></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Crecimiento vs. Contracción por Sección (%)</h3>
+              <p class="card-subtitle">Compara la segunda mitad del rango de fechas frente a la primera mitad: verde = expandir, rojo = reestructurar.</p>
+            </div>
+            <div class="chart-box chart-box-tall"><canvas id="chartCrecimientoSecciones"></canvas></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Retorno de Inversión: Club de Lealtad y Boletín</h3>
+              <p class="card-subtitle">Ingreso total (barras) y gasto promedio por cliente (línea) según membresía y suscripción a Fashion News.</p>
+            </div>
+            <div class="chart-box chart-box-tall"><canvas id="chartRetornoLealtad"></canvas></div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================================================================
+         MÓDULO 2: MACHINE LEARNING (2 MODELOS: CLUSTERS + RECOMENDADOR)
+         ================================================================== -->
+    <div id="mod-ml" class="admin-module" hidden>
+      <!-- MODELO 1: RECOMENDADOR PERSONALIZADO POR CLIENTE -->
+      <article class="card" style="margin-bottom: 1.5rem;">
+        <div class="panel-toolbar">
+          <div>
+            <p class="eyebrow">Personalización de Estilo &bull; Inteligencia Artificial</p>
+            <h2>Recomendador Personalizado de Prendas y Outfits por Cliente</h2>
+            <p class="card-subtitle">Selecciona un cliente registrado y el estilo que busca para descubrir qué prenda y combinación de outfit se adaptan mejor a su perfil y compras anteriores.</p>
+          </div>
+          <span class="badge-pill blue">Recomendación Inteligente</span>
+        </div>
+
+        <form id="adminRecommenderForm" class="crud-box">
+          <h4>Seleccionar Cliente y Estilo Buscado</h4>
+          <div class="crud-grid">
+            <label>Cliente Registrado
+              <select id="admRecCustomerSelect" required></select>
+            </label>
+            <label>Tipo de Prenda a Recomendar
+              <select id="admPrefTipo" required>
+                <option value="todas">Cualquier tipo (Según preferencias marcadas)</option>
+                <option value="Prenda Superior">Prenda Superior (Tops, Blusas, Camisas, Suéteres)</option>
+                <option value="Prenda Inferior">Prenda Inferior (Pantalones, Jeans, Faldas, Shorts)</option>
+                <option value="Abrigo / Exterior">Abrigo / Exterior (Chamarras, Blazers, Sacos)</option>
+                <option value="Cuerpo Completo">Cuerpo Completo (Vestidos, Overoles)</option>
+                <option value="Accesorios">Accesorios (Bolsos, Mochilas, Calzado)</option>
+              </select>
+            </label>
+            <div class="wide" style="grid-column: 1 / -1;">
+              <span style="display:block;font-size:0.75rem;font-weight:700;color:var(--text-gray);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.5rem;">Preferencias de Estilo del Cliente</span>
+              <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.75rem;">
+                <label style="display:flex;flex-direction:row;align-items:center;gap:0.65rem;padding:0.75rem 1rem;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,0.04);cursor:pointer;">
+                  <input type="checkbox" name="adm_rl_pref" value="1" style="width:1.15rem;height:1.15rem;min-height:auto;accent-color:var(--primary);">
+                  <span style="color:#fff;font-size:0.84rem;">ESTILO URBANO / CASUAL</span>
+                </label>
+                <label style="display:flex;flex-direction:row;align-items:center;gap:0.65rem;padding:0.75rem 1rem;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,0.04);cursor:pointer;">
+                  <input type="checkbox" name="adm_rl_pref" value="1" checked style="width:1.15rem;height:1.15rem;min-height:auto;accent-color:var(--primary);">
+                  <span style="color:#fff;font-size:0.84rem;">DISEÑO LLAMATIVO / TEXTURAS</span>
+                </label>
+                <label style="display:flex;flex-direction:row;align-items:center;gap:0.65rem;padding:0.75rem 1rem;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,0.04);cursor:pointer;">
+                  <input type="checkbox" name="adm_rl_pref" value="1" checked style="width:1.15rem;height:1.15rem;min-height:auto;accent-color:var(--primary);">
+                  <span style="color:#fff;font-size:0.84rem;">TONOS OSCUROS / ELEGANTES</span>
+                </label>
+                <label style="display:flex;flex-direction:row;align-items:center;gap:0.65rem;padding:0.75rem 1rem;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,0.04);cursor:pointer;">
+                  <input type="checkbox" name="adm_rl_pref" value="1" checked style="width:1.15rem;height:1.15rem;min-height:auto;accent-color:var(--primary);">
+                  <span style="color:#fff;font-size:0.84rem;">CORTE CÓMODO / USO DIARIO</span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="crud-actions">
+            <button class="btn-primary" type="submit">Obtener Recomendación</button>
+          </div>
+        </form>
+
+        <div id="admRecommendationOutput"></div>
+      </article>
+
+      <!-- MODELO 1: AUTOENCODER + PCA + K-MEANS EN 3,000 COMENTARIOS -->
+      <article class="card">
+        <div class="panel-toolbar">
+          <div>
+            <p class="eyebrow">Modelo ML #2 &bull; Aprendizaje No Supervisado (Autoencoder + PCA + K-Means)</p>
+            <h2>Segmentación Neuronal de Comentarios (<span id="kpiMlCount">3,000</span> Reseñas)</h2>
+            <p class="card-subtitle">El Autoencoder comprime cada comentario a 32 dimensiones latentes, PCA las proyecta en 2 ejes (PC1 y PC2) y K-Means agrupa automáticamente las opiniones en 3 Clusters.</p>
+          </div>
+          <div style="display: flex; gap: 0.75rem; align-items: center;">
+            <span class="badge-pill" id="mlStatusBadge">Red Neuronal Activa</span>
+            <button class="btn-secondary" id="btnRefreshMl" type="button">Recalcular Gráfica</button>
+          </div>
+        </div>
+
+        <form id="mlNewCommentForm" class="crud-box">
+          <h4>Evaluar Nuevo Comentario en Vivo con la Red Neuronal</h4>
+          <div class="crud-grid">
+            <label>Prenda Asociada
+              <select id="mlCommentProduct" required></select>
+            </label>
+            <label>Canal de Venta
+              <select id="mlCommentChannel" required>
+                <option value="En Línea (E-Commerce)">En Línea (E-Commerce)</option>
+                <option value="Tienda Física">Tienda Física</option>
+              </select>
+            </label>
+            <label class="wide">Comentario / Reseña del Cliente
+              <input type="text" id="mlCommentText" placeholder="Escribe un comentario sobre calidad de la tela, ajuste de la talla o tiempo de envío..." required>
+            </label>
+          </div>
+          <div class="crud-actions">
+            <button class="btn-primary" type="submit" id="btnSubmitMlComment">Clasificar Comentario en Vivo</button>
+          </div>
+        </form>
+
+        <div id="mlPlotlyChart" class="ml-plot-box"></div>
+
+        <div class="clusters-grid" id="mlClustersDetails"></div>
+
+        <div class="panel-toolbar">
+          <h3>Base de Comentarios Clasificados</h3>
+          <select id="mlClusterFilter" class="search-box" style="width: auto; min-width: 260px;">
+            <option value="all">Mostrar Todos los Clusters (3,000)</option>
+            <option value="0">Solo Cluster 0 (Calidad Textil y Diseño)</option>
+            <option value="1">Solo Cluster 1 (Tallas y Ajuste)</option>
+            <option value="2">Solo Cluster 2 (Envíos y Stock en Tienda)</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Prenda</th>
+                <th>Canal</th>
+                <th>Cluster Asignado</th>
+                <th>Comentario del Cliente</th>
+                <th>Coordenadas PCA</th>
+              </tr>
+            </thead>
+            <tbody id="mlCommentsTableBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+
+    <!-- ==================================================================
+         MÓDULO 3: GESTIÓN OPERATIVA DE LA TIENDA (CRUD PRODUCTOS Y CLIENTES)
+         ================================================================== -->
+    <div id="mod-tienda" class="admin-module" hidden>
+      <!-- CRUD PRODUCTOS DE LA TIENDA -->
+      <article class="card" style="margin-bottom: 1.5rem;">
+        <div class="panel-toolbar">
+          <div>
+            <h2>Catálogo Operativo de la Tienda Online (<span id="kpiProdCount">8</span> Prendas en Vitrina)</h2>
+            <p class="card-subtitle">Agrega, modifica o elimina productos de la vitrina comercial. Los cambios se sincronizan al instante con la tienda pública.</p>
+          </div>
+          <button class="btn-primary" id="btnNewProduct" type="button">+ Agregar Producto</button>
+        </div>
+
+        <form id="productCrudForm" class="crud-box" hidden>
+          <h4 id="productFormTitle">Agregar Nuevo Producto</h4>
+          <input type="hidden" id="prodEditId" value="">
+          <div class="crud-grid">
+            <label>Código id_articulo (10 dígitos)
+              <input type="text" id="prodCodigo" placeholder="0108775015" maxlength="10" required>
+            </label>
+            <label>Nombre de la Prenda
+              <input type="text" id="prodName" placeholder="Strap top (Camiseta sin mangas)" required>
+            </label>
+            <label>Categoría
+              <select id="prodCategory" required>
+                <option value="tops">Prenda Superior</option>
+                <option value="bottoms">Prenda Inferior</option>
+                <option value="outerwear">Abrigo / Exterior</option>
+                <option value="accessories">Accesorios</option>
+              </select>
+            </label>
+            <label>Color Principal
+              <input type="text" id="prodColor" placeholder="Negro" required>
+            </label>
+            <label>Etiqueta / Estado
+              <input type="text" id="prodBadge" placeholder="Básico H&M / Nuevo" required>
+            </label>
+            <label>Precio Unitario ($ MXN)
+              <input type="number" id="prodPrice" min="50" step="1" placeholder="489" required>
+            </label>
+            <label>Stock Disponible
+              <input type="number" id="prodStock" min="0" step="1" placeholder="12" required>
+            </label>
+            <label>Imagen del Producto
+              <select id="prodImage">
+                <option value="/hm_images/010/0108775015.jpg">Strap top (Camiseta sin mangas)</option>
+                <option value="/hm_images/018/0189626001.jpg">Jodi skirt (Falda)</option>
+                <option value="/hm_images/044/0445358009.jpg">Glans tunic (Blusa Túnica)</option>
+                <option value="/hm_images/017/0176209023.jpg">Mr Harrington w/hood (Chamarra)</option>
+                <option value="/hm_images/018/0189955076.jpg">Nora tee (Playera Algodón)</option>
+                <option value="/hm_images/011/0118458003.jpg">Jerry jogger bottoms (Pantalón Jogger)</option>
+                <option value="/hm_images/039/0393993002.jpg">Fuji jacket (Chamarra Exterior)</option>
+                <option value="/hm_images/038/0382468007.jpg">Backpack Oliver (Mochila)</option>
+                <option value="/hm_images/020/0203595034.jpg">Bryn Flanel Check (Camisa Franela)</option>
+                <option value="/hm_images/015/0150959011.jpg">THOMPSON sport pants</option>
+                <option value="/hm_images/024/0241590001.jpg">Matt black blazer</option>
+                <option value="/hm_images/024/0241436001.jpg">Fix it tote bag (Bolso Tote)</option>
+              </select>
+            </label>
+            <label class="wide">Descripción de la Prenda
+              <input type="text" id="prodDesc" placeholder="Descripción detallada del tejido, corte y estilo..." required>
+            </label>
+          </div>
+          <div class="crud-actions">
+            <button class="btn-primary" type="submit">Guardar Producto</button>
+            <button class="btn-secondary" type="button" id="btnCancelProduct">Cancelar</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Prenda</th>
+                <th>Categoría</th>
+                <th>Color</th>
+                <th>Stock</th>
+                <th>Etiqueta</th>
+                <th>Precio</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="adminProductsTable"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- CRUD USUARIOS Y PEDIDOS DE LA TIENDA -->
+      <div class="charts-grid">
+        <article class="card">
+          <div class="panel-toolbar">
+            <h3>Cuentas de la Tienda Online</h3>
+            <div style="display: flex; gap: 0.5rem;">
+              <input type="search" id="customerSearchInput" class="search-box" style="width: 190px;" placeholder="Buscar cuenta...">
+              <button class="btn-primary" id="btnNewCustomer" type="button">+ Cuenta</button>
+            </div>
+          </div>
+
+          <form id="customerCrudForm" class="crud-box" hidden>
+            <h4>Registrar Cuenta (Habilitada para Login en Tienda)</h4>
+            <div class="crud-grid">
+              <label>Nombre Completo
+                <input type="text" id="custName" placeholder="Valeria Mendoza" required>
+              </label>
+              <label>Correo Electrónico (Login)
+                <input type="email" id="custEmail" placeholder="valeria@gmail.com" required>
+              </label>
+              <label>Perfil de Estilo
+                <select id="custGender">
+                  <option value="femenino">Femenino (Damas)</option>
+                  <option value="masculino">Masculino (Caballeros)</option>
+                </select>
+              </label>
+              <label>Edad
+                <input type="number" id="custAge" min="15" max="95" value="26" required>
+              </label>
+            </div>
+            <div class="crud-actions">
+              <button class="btn-primary" type="submit">Guardar (Contraseña default: 123456)</button>
+              <button class="btn-secondary" type="button" id="btnCancelCustomer">Cancelar</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table style="min-width: 480px;">
+              <thead>
+                <tr><th>Cliente</th><th>Edad / Club</th><th>Estado</th><th>Acciones</th></tr>
+              </thead>
+              <tbody id="adminUsersTable"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="panel-toolbar">
+            <h3>Pedidos Recientes de la Tienda</h3>
+          </div>
+          <div class="table-wrap">
+            <table style="min-width: 440px;">
+              <thead>
+                <tr><th>Folio</th><th>Cliente</th><th>Estado</th><th>Total</th></tr>
+              </thead>
+              <tbody id="adminOrdersTable"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast-admin" id="adminToast"></div>
+</body>
+</html>

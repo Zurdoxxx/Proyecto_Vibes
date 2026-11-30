@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Representaciones Codificadas (PCA + K-Means) — 3,000 Comentarios H&amp;M</title>
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <style>
+        body {
+            background: #070b14;
+            color: #f8fafc;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            margin: 0;
+            padding: 24px;
+        }
+        h1 { margin-top: 0; color: #7cc0ff; }
+        #plot {
+            width: 100%;
+            height: 560px;
+            background: #0c1322;
+            border: 1px solid rgba(61, 154, 255, 0.3);
+            border-radius: 16px;
+            margin-bottom: 24px;
+        }
+        #cluster-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+        }
+        .cluster-box {
+            background: #0c1322;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 18px;
+        }
+        .cluster-box h2 { margin-top: 0; color: #38bdf8; }
+        .cluster-box ul { padding-left: 18px; color: #cbd5e1; }
+        .cluster-box li { margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+    <h1>Representaciones Codificadas (Autoencoder + PCA + K-Means sobre 3,000 Comentarios H&amp;M)</h1>
+    <div id="plot"></div>
+    <div id="cluster-details"></div>
+    <script>
+        fetch('/representaciones')
+            .then(response => response.json())
+            .then(data => {
+                const { data: reducedData, clusters, ids, conversations, prendas = [], canales = [], details } = data;
+                
+                const trace = {
+                    x: reducedData.map(d => d[0]),
+                    y: reducedData.map(d => d[1]),
+                    mode: 'markers',
+                    type: 'scattergl',
+                    marker: {
+                        color: clusters,
+                        colorscale: 'Viridis',
+                        size: 7
+                    },
+                    text: reducedData.map((d, i) => 
+                        `ID: ${ids[i]}<br>Prenda: ${prendas[i] || 'H&M'} (${canales[i] || 'Online'})<br>PC1: ${d[0].toFixed(3)}<br>PC2: ${d[1].toFixed(3)}<br>Comentario: ${conversations[i]}`),
+                    hoverinfo: 'text',
+                    name: 'Comentarios H&M'
+                };
+
+                const layout = {
+                    title: `Representaciones Codificadas PCA (${reducedData.length.toLocaleString('es-MX')} Comentarios)`,
+                    paper_bgcolor: '#0c1322',
+                    plot_bgcolor: '#0c1322',
+                    font: { color: '#f8fafc' },
+                    xaxis: { title: 'PC1', gridcolor: 'rgba(255,255,255,0.08)' },
+                    yaxis: { title: 'PC2', gridcolor: 'rgba(255,255,255,0.08)' }
+                };
+
+                Plotly.newPlot('plot', [trace], layout, { responsive: true });
+
+                const clusterDetailsDiv = document.getElementById('cluster-details');
+                details.forEach(detail => {
+                    const clusterDiv = document.createElement('div');
+                    clusterDiv.className = 'cluster-box';
+                    clusterDiv.innerHTML = `<h2>Cluster ${detail.cluster}</h2>
+                                            <p><strong>Tamaño:</strong> ${detail.size.toLocaleString('es-MX')} comentarios</p>
+                                            <p><strong>Ejemplos reales:</strong></p>
+                                            <ul>${detail.examples.map(e => `<li>[${e.prenda || 'H&M'}] ${e.conversacion}</li>`).join('')}</ul>`;
+                    clusterDetailsDiv.appendChild(clusterDiv);
+                });
+            })
+            .catch(error => console.error('Error:', error));
+    </script>
+</body>
+</html>

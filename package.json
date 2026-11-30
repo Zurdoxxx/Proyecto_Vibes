@@ -1,0 +1,19 @@
+{
+  "name": "hm-dwh-ml-store",
+  "version": "1.0.0",
+  "description": "Plataforma E-Commerce H&M integrada con Data Warehouse en Estrella y Machine Learning No Supervisado (Autoencoder + PCA + K-Means sobre 3,000 comentarios)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@tensorflow/tfjs": "^4.22.0",
+    "body-parser": "^1.20.3",
+    "csv-parser": "^3.0.0",
+    "express": "^4.21.1",
+    "ml-pca": "^4.1.1",
+    "natural": "^8.0.1",
+    "skmeans": "^0.11.2",
+    "stopword": "^3.1.5"
+  }
+}

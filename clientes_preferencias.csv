@@ -1,0 +1,16 @@
+cliente_sk,id_cliente,nombre,email,genero,edad,urbano,llamativo,oscuro,comodo,tipo_prenda,prenda_actual,id_articulo_actual,estado_club,total_compras_dwh
+69,0003224b98f7cac91dbf66d41b4c1e2f064584bf15449327f676658db16c13e4,Valeria Mendoza,valeria@gmail.com,Mujer,25,0,1,1,1,Prenda Superior,Lage (Top),0790096001,ACTIVO,10
+226,0009f11f6ed21711acd1fcfe3d3cb3a1f542a95c50a897fa390bc2d60b4a11fa,Camila Torres,camila@gmail.com,Mujer,27,0,1,1,0,Prenda Superior,Durum Wrap Blouse (Blusa),0732573008,ACTIVO,10
+181,000782c5ed3f985d928c6f49f3ff9ad34fddb040bb8ecd8affeaa1972f529f56,Sofía Hernández,sofia@gmail.com,Mujer,29,0,1,1,1,Prenda Inferior,APOLLO HW seamless tights (Leggings / Mallas),0740498001,ACTIVO,10
+257,000b8ae9083661ded5f13a83a214b2de88fd3ce55bee5eb7d4b69ec60051ef75,Mariana López,mariana@gmail.com,Mujer,35,0,1,1,1,Prenda Superior,Sima top (Top),0865921001,ACTIVO,10
+268,000c41868d0170bf1e022a985a37f52344ba14ca5c331b816982180fb4b169e1,Daniela Ramírez,daniela@gmail.com,Mujer,33,0,1,0,1,Prenda Superior,Simple as That Triangle Top (Top de bikini),0684209026,ACTIVO,10
+142,0005e0a5655d6615cafdb830af2034388c9c3a3025ac14a09a1b6153fefbbd98,Fernanda Morales,fernanda@gmail.com,Mujer,26,1,1,1,1,Prenda Inferior,Gigi HW (Shorts / Pantalón corto),0817401002,ACTIVO,10
+364,0011a72ff279179723ef5f8785cce80c968237b6381ce90af2ba9f3f8f8396c7,Regina Castro,regina@gmail.com,Mujer,35,0,1,1,0,Cuerpo Completo,Portobello (Vestido),0782555001,ACTIVO,10
+369,0011d7b9d005add358271ca969b69548bc7cd7a63cfd9af0eb94933336aea03b,Ximena Vargas,ximena@gmail.com,Mujer,26,0,1,1,1,Prenda Superior,Charlott 2pk padded bra (Brasier / Sujetador),0706104009,ACTIVO,10
+7897,0177930b2d594f0ee54d2873b1890ff6eb1aa3a611ccaea1482c9bcb1b784e24,Alejandro Guzmán,alejandro@gmail.com,Hombre,19,1,1,1,1,Accesorios,Bracelet Pack Korn (Pulsera / Brazalete),0835595001,ACTIVO,10
+3207,0099995ed4b617a6ac8028a0947fa25a99e7e7ce2d49c1a2f7b7e0c7ecb36641,Sebastián Ruiz,sebastian@gmail.com,Hombre,40,1,1,1,1,Cuerpo Completo,Animal onesie SG (Vestido),0629011007,ACTIVO,10
+4093,00c5a4d2ba649cef96b22da5e99847f9225304ad39b0cf911253d9747d93e970,Mateo Navarro,mateo@gmail.com,Hombre,22,1,1,1,1,Prenda Superior,ZORROW CLEAN (Suéter / Jersey),0670334004,ACTIVO,10
+9634,01c8444e0a1fc392629ab32f0f1977e84b35a21ac7673865140f258d874d7ff1,Diego Ortega,diego@gmail.com,Hombre,54,1,1,1,1,Prenda Superior,LEGEND CREW (Suéter / Jersey),0678742003,ACTIVO,10
+11550,022653ecd6a1d9a279494894f5e274ac9d649a822b062036537d3af9a99cefb7,Santiago Flores,santiago@gmail.com,Hombre,67,1,1,1,1,Prenda Superior,Wow Hood 19.99 (Sudadera con capucha),0730570020,ACTIVO,10
+12072,023f4e4b5c08e6378e6929ab6d513242e33af25ed7aa39c06a3c49bf87b30c96,Leonardo Silva,leonardo@gmail.com,Hombre,31,1,1,1,1,Accesorios,Bracelet Pack Korn (Pulsera / Brazalete),0835595001,ACTIVO,10
+14398,02adb9430cd09ff5bc68d570125ffaa5a6bceb902b47632b52fdf75ad10370d7,Emiliano Reyes,emiliano@gmail.com,Hombre,33,1,1,1,1,Prenda Superior,FRAME Easy Iron TVP (Camisa),0781758016,ACTIVO,10
